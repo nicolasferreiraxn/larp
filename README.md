@@ -4,6 +4,27 @@
 [![Latest Release](https://img.shields.io/github/v/release/larpcity/larp?label=latest%20stable)](https://github.com/larpcity/larp/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
+> ## This branch: `jogo/v1.2.6-rc.2`, native keyboard and mouse
+>
+> This is **nicolasferreiraxn's fork**, not the official LarpCity build. This branch is LarpCity **v1.2.6-rc.2** (`06c7b857`) plus our work on **native keyboard and mouse** for build 1.0.2.1. Official releases come only from [larpcity/larp](https://github.com/larpcity/larp/releases). The pieces of this work are being upstreamed one PR at a time (#2144, #2146, #2148, #2149, #2172, #2844; #2147 is merged).
+>
+> **What it adds on top of upstream:**
+> - **Native keyboard and mouse.** Keys and the mouse go into the title's own control system, the way RDR2 PC does it, with no key-to-virtual-pad translation. Device detection follows real input, so prompts stay on PC while you use the keyboard and mouse. See [`docs/controles-nativos.md`](docs/controles-nativos.md) and [`docs/key-tables.md`](docs/key-tables.md).
+> - **PC prompt icons.** On-screen prompts show the bound key or mouse button.
+> - **Keyboard mapping inside the title's own Settings → Controls**, built from the title's UI ([`docs/mapeamento-teclado.md`](docs/mapeamento-teclado.md)). A keyboard and mouse picture replaces the pad art there ([`docs/teclado-tela-controles.md`](docs/teclado-tela-controles.md)). The action table is in [`docs/acoes-controles.md`](docs/acoes-controles.md).
+> - **Mouse pointer in the title's menus** ([`docs/cursor-menus.md`](docs/cursor-menus.md)).
+> - **The title's hidden Graphics tab, unhidden** in Settings ([`docs/graficos-menu.md`](docs/graficos-menu.md)).
+> - **`memcheck` keeps each `VirtualQuery` region for 5 s instead of 200 ms.** This removes the periodic 80–120 ms frame spikes the input hooks caused (measured in #2144).
+> - **An in-game key self-test** ([`docs/autoteste-teclas.md`](docs/autoteste-teclas.md)) and the input tables' generator.
+>
+> **On purpose, unlike upstream:** upstream input changes since v1.2.5-rc.1 (#3212, the flight claims in `mnk_pad`) are left out. This branch's input path is the one tested in game.
+>
+> **How to run it:** build as upstream does, then turn on the native path with `LARP_NATIVE_KBM=1`, `LARP_NATIVE_KBM_AS_PAD=0`, `LARP_NATIVE_KEYMAP=1` and `LARP_NATIVE_MOUSE_LOOK=1` (all switches: [`docs/environment-variables.md`](docs/environment-variables.md)). The `tools\jogar-larp-*.bat` launchers are the author's own and use his local paths. Every hook checks build 1.0.2.1's code bytes first; on any other build it logs a warning and stays out.
+>
+> **Game files:** unlike the statement below, this branch carries six UI prefabs derived from the title's files, in `crates/larp-hle/src/keymaprow_prefabs/`. The keyboard mapping page embeds them. Upstream PRs build them at runtime instead.
+>
+> The upstream README follows unchanged.
+
 **LarpCity** is a modified version of [VIctory](https://github.com/Marvisak/VIctory), a
 compatibility layer that runs an Xbox Series title natively on Windows from
 files the user supplies. LarpCity is its own project: it is not CNF's original `larp` ("CNF-Larp", the base it started from, see [Credits](#credits-contributors--license)) and not one of the other forks (`larp-amd`, `VIda-LARP`, `larp-amd-linux`, Darner, ...). A current LarpCity build shows `LarpCity vX.Y.Z` after the game's title in the window's title bar (LarpCity releases before v1.2.4 showed `larp NN fps` with no version; a build you compile yourself shows `LarpCity dev`) and writes a `LarpCity ... larp build vX.Y.Z` line to its log at start. The program and its files keep their names: `larp.exe`, the `Larp\` folder, `settings.ini` and every `LARP_*` variable.
