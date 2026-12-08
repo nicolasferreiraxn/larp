@@ -2513,6 +2513,32 @@ fn vkd3d_reports_faults() -> Option<String> {
         .then_some(config)
 }
 
+/// What our builds before v1.1.12 named the native blobs' folder by
+/// (`blobs-w<stamp>`, [`stamp_of`]): the adapter's vendor, device,
+/// subsystem and revision (`GetDesc1`) and the user-mode driver's version
+/// (`CheckInterfaceSupport` with `IDXGIDevice`). Only so upstream's scoped
+/// folder can take that one over (`pipeline::blobs::adopt_legacy`).
+fn legacy_adapter_stamp(adapter: &IDXGIAdapter3) -> Option<String> {
+    // SAFETY: plain query on a live adapter.
+    let desc = unsafe { adapter.GetDesc1() }.ok()?;
+    // SAFETY: as above; an adapter that answers nothing counts as version 0.
+    let umd = unsafe { adapter.CheckInterfaceSupport(&IDXGIDevice::IID) }.map_or(0, |v| v as u64);
+    Some(stamp_of(desc.VendorId, desc.DeviceId, desc.SubSysId, desc.Revision, umd))
+}
+
+/// The stamp of an adapter and its user-mode driver ([`legacy_adapter_stamp`]):
+/// FNV-1a, 64 bits, of the five values little-endian, as 16 hex digits
+/// (the same hash as the vkd3d-proton host's, `pipeline::blobs`).
+pub(crate) fn stamp_of(vendor: u32, device: u32, subsystem: u32, revision: u32, umd: u64) -> String {
+    let bytes = [vendor, device, subsystem, revision]
+        .iter()
+        .flat_map(|v| v.to_le_bytes())
+        .chain(umd.to_le_bytes())
+        .collect::<Vec<u8>>();
+    let hash = bytes.iter().fold(0xcbf2_9ce4_8422_2325_u64, |h, &b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3));
+    format!("{hash:016x}")
+}
+
 /// The host GPU, created on first use; `None` without one (a run then
 /// behaves as before: nothing executes).
 static HOST: OnceLock<Option<Host>> = OnceLock::new();
@@ -3158,8 +3184,15 @@ fn create() -> windows::core::Result<Host> {
         if pix || (native && GetModuleHandleW(w!("WinPixTimingCapturer.dll")).is_ok()) {
             crate::pix::mark_attached();
         }
-        let device = create_host_device()?;
-        // Before anything else has a static sampler.
+        // The video card the title's Graphics page chose for this start
+        // (`crate::display`, `LARP_ADAPTER`), else upstream's high-performance
+        // pick (`create_host_device`, #852).
+        let device = match chosen_host_device() {
+            Some(device) => device,
+            None => create_host_device()?,
+        };
+        crate::display::device_made_on(device.GetAdapterLuid());
+        // Before anything else has a static sampler (upstream #1858).
         crate::pipeline::samplers::prime(&device);
         crate::tdr::log();
         #[cfg(feature = "aftermath")]
@@ -3210,6 +3243,9 @@ fn create() -> windows::core::Result<Host> {
             .and_then(|factory| factory.EnumAdapterByLuid::<IDXGIAdapter3>(device.GetAdapterLuid()))
             .ok();
         if native {
+            if !pix && let Some(stamp) = adapter.as_ref().and_then(legacy_adapter_stamp) {
+                crate::pipeline::set_legacy_stamp(stamp);
+            }
             set_windows_identity(adapter.as_ref().and_then(|adapter| windows_pipeline_identity(adapter, pix)));
         }
         tracing::info!("host device: D3D12 device made");
@@ -3237,6 +3273,31 @@ fn create() -> windows::core::Result<Host> {
             pix_queue_events: [Mutex::default(), Mutex::default()],
             adapter,
         })
+    }
+}
+
+/// The device on the video card the title's Graphics page chose for this
+/// start (`crate::display::device_adapter`, `LARP_ADAPTER`), if one was
+/// chosen and it makes a device with what the layer needs
+/// ([`enhanced_barriers`]); else `None` and [`create_host_device`] picks.
+unsafe fn chosen_host_device() -> Option<ID3D12Device> {
+    let adapter = crate::display::device_adapter()?;
+    let mut device: Option<ID3D12Device> = None;
+    // SAFETY: a live adapter from the system's own enumeration.
+    let made = unsafe { D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_12_0, &mut device) }
+        .and_then(|()| device.ok_or_else(windows::core::Error::empty))
+        .and_then(|d| enhanced_barriers(&d).map(|()| d));
+    match made {
+        Ok(device) => {
+            // SAFETY: live D3D12 device.
+            crate::mfg::set_device_adapter(unsafe { device.GetAdapterLuid() });
+            tracing::info!("host device: made on the video card the Graphics page asked for");
+            Some(device)
+        }
+        Err(e) => {
+            tracing::warn!(error = %e, "host device: not made on the video card asked for; the usual pick is used");
+            None
+        }
     }
 }
 
@@ -14410,7 +14471,15 @@ const BUFFERS: u32 = 2;
 /// The swap chain's back buffers: [`BUFFERS`], or more where Streamline's
 /// frame generation owns it (`crate::slfg::buffers`).
 fn buffers() -> u32 {
-    if crate::slfg::ready() { crate::slfg::buffers() } else { BUFFERS }
+    // Three where the title's Graphics page asked for triple buffering
+    // (`crate::display`, fixed for the run).
+    if crate::slfg::ready() {
+        crate::slfg::buffers()
+    } else if crate::display::triple_buffered() {
+        3
+    } else {
+        BUFFERS
+    }
 }
 
 /// Whether the swap chain was made to present without waiting for the
@@ -17207,7 +17276,9 @@ impl Host {
                 if streamline {
                     crate::slfg::before_present(crate::reflex::presenting(), [width, height]);
                 }
-                presented(p.swap_chain.Present(0, present_flags()));
+                // The interval the title's Graphics page asked for (`crate::display`).
+                let (interval, flags) = crate::display::present_args();
+                presented(p.swap_chain.Present(interval, flags));
                 if streamline {
                     crate::slfg::after_present();
                 }
@@ -17343,6 +17414,8 @@ impl Host {
                 tracing::warn!(error = %e, "window: DXGI still handles Alt+Enter (its full-screen state shows nothing)");
             }
             SHOWN_IN.store(hwnd.0 as usize, Ordering::Release);
+            // To the monitor asked for, before the borderless switch below.
+            crate::display::window_shown();
             // Apply startup display mode (`LARP_DISPLAY_MODE=borderless|fullscreen|windowed`)
             // asynchronously via PostMessageW to the window thread so we never deadlock the
             // Win32 message loop from the render thread (Issue #31 & Wine PR #23).
@@ -18314,6 +18387,87 @@ pub fn on_alt_enter(switched: fn(bool)) {
 }
 /// The window back as it was, if it is borderless ([`set_borderless`]).
 const WM_APP_WINDOWED: u32 = 0x8000 + 0x4D;
+/// The window to another monitor ([`post_move_to_monitor`]).
+const WM_APP_MONITOR: u32 = 0x8000 + 0x4E;
+
+/// The monitor the shown window is on; none before there is one.
+pub(crate) fn shown_monitor() -> Option<isize> {
+    use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONEAREST, MonitorFromWindow};
+    let hwnd = SHOWN_IN.load(Ordering::Acquire);
+    if hwnd == 0 {
+        return None;
+    }
+    // SAFETY: a plain query of the window the swap chain was made for.
+    let m = unsafe { MonitorFromWindow(HWND(hwnd as *mut std::ffi::c_void), MONITOR_DEFAULTTONEAREST) };
+    (!m.0.is_null()).then_some(m.0 as isize)
+}
+
+/// Whether the shown window is borderless over its monitor; none before
+/// there is one.
+pub(crate) fn shown_borderless() -> Option<bool> {
+    (SHOWN_IN.load(Ordering::Acquire) != 0).then(|| WINDOWED.lock().unwrap_or_else(|e| e.into_inner()).is_some())
+}
+
+/// Asks the shown window's thread to move it to the monitor
+/// `crate::display` holds. False if no window is shown yet.
+pub(crate) fn post_move_to_monitor() -> bool {
+    let hwnd = SHOWN_IN.load(Ordering::Acquire);
+    if hwnd == 0 {
+        return false;
+    }
+    // SAFETY: a plain post to the window the swap chain was made for.
+    unsafe {
+        windows::Win32::UI::WindowsAndMessaging::PostMessageW(
+            Some(HWND(hwnd as *mut std::ffi::c_void)),
+            WM_APP_MONITOR,
+            windows::Win32::Foundation::WPARAM(0),
+            windows::Win32::Foundation::LPARAM(0),
+        )
+        .is_ok()
+    }
+}
+
+/// Moves `hwnd` to `monitor`, on the window's thread: a borderless window
+/// is put back, moved, and made borderless again over the new monitor; a
+/// framed one keeps its size (at most the monitor's work area) and goes to
+/// the middle of it.
+fn move_to_monitor(hwnd: HWND, monitor: windows::Win32::Graphics::Gdi::HMONITOR) {
+    use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITORINFO};
+    let borderless = WINDOWED.lock().unwrap_or_else(|e| e.into_inner()).is_some();
+    if borderless {
+        switch_borderless(hwnd);
+    }
+    // SAFETY: our caller's window, on its own thread; plain calls on it.
+    unsafe {
+        let mut info = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
+        let mut rect = RECT::default();
+        if !GetMonitorInfoW(monitor, &mut info).as_bool() || GetWindowRect(hwnd, &mut rect).is_err() {
+            tracing::warn!("display: the monitor or the window's place is not known; the window stays where it is");
+        } else {
+            if IsZoomed(hwnd).as_bool() {
+                let _ = ShowWindow(hwnd, SW_RESTORE);
+                let _ = GetWindowRect(hwnd, &mut rect);
+            }
+            let work = info.rcWork;
+            let (ww, wh) = (work.right - work.left, work.bottom - work.top);
+            let w = (rect.right - rect.left).min(ww);
+            let h = (rect.bottom - rect.top).min(wh);
+            let _ = SetWindowPos(
+                hwnd,
+                None,
+                work.left + (ww - w) / 2,
+                work.top + (wh - h) / 2,
+                w,
+                h,
+                SWP_NOZORDER | SWP_NOOWNERZORDER,
+            );
+            tracing::info!(left = work.left, top = work.top, width = ww, height = wh, "display: the window moved to another monitor");
+        }
+    }
+    if borderless {
+        switch_borderless(hwnd);
+    }
+}
 
 /// Makes the shown window borderless over its monitor (`on`) or puts it
 /// back as it was, as Alt+Enter does, on the window's own thread. False if
@@ -18372,6 +18526,12 @@ pub fn alt_enter(hwnd: *mut std::ffi::c_void, message: u32, wparam: usize, lpara
             }
         }
         return false;
+    }
+    if message == WM_APP_MONITOR {
+        if let Some(monitor) = crate::display::take_move() {
+            move_to_monitor(HWND(hwnd), monitor);
+        }
+        return true;
     }
     // Alt held: bit 29 of the key's flags.
     const ALT: isize = 1 << 29;

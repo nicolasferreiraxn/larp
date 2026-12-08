@@ -1,0 +1,27 @@
+# Textos da interface da pagina de teclas, por idioma (en pt fr de it es mx ja ko zhs zht pl ru).
+# Gerado por RE/ui/scripts/gerar-pagina-teclas.py: en/pt nossos; os outros do proprio jogo ou vazio (ingles).
+sonda_tela	Display	Tela	Affichage	Anzeige	Schermo	Pantalla	Pantalla	ディスプレイ	디스플레이	显示	顯示	Obraz	Видео
+sonda_padrao	Default	Padrão	Par défaut	Standard	Predefinita	Por defecto	Predeterminado	デフォルト	기본	默认	預設	Domyślne	По умолчанию
+padrao	Default	Padrão	Par défaut	Standard	Predefinita	Por defecto	Por defecto	デフォルト	기본	默认	預設	Domyślny	По умолчанию
+tecla	Key	Tecla											
+ajuda	Enter/click: change · ←/→: key 1 or 2 · Delete/right click: clear	Enter/clique: trocar · ←/→: tecla 1 ou 2 · Delete/botão direito: apagar	Enter: Choisir · ←/→: 1 / 2 · Delete: Supprimer	Enter: Auswählen · ←/→: 1 / 2 · Delete: Löschen	Enter: Seleziona · ←/→: 1 / 2 · Delete: Elimina	Enter: Seleccionar · ←/→: 1 / 2 · Delete: Borrar	Enter: Seleccionar · ←/→: 1 / 2 · Delete: Borrar	Enter: 選択 · ←/→: 1 / 2 · Delete: 削除する	Enter: 선택 · ←/→: 1 / 2 · Delete: 삭제	Enter: 选择 · ←/→: 1 / 2 · Delete: 删除	Enter: 選擇 · ←/→: 1 / 2 · Delete: 刪除	Enter: WYBIERZ · ←/→: 1 / 2 · Delete: Usuń	Enter: Выбрать · ←/→: 1 / 2 · Delete: Удалить
+ajuda_selecionar	Select	Selecionar	Choisir	Auswählen	Seleziona	Seleccionar	Seleccionar	選択	선택	选择	選擇	WYBIERZ	Выбрать
+ajuda_excluir	Delete	Excluir	Supprimer	Löschen	Elimina	Borrar	Borrar	削除する	삭제	删除	刪除	Usuń	Удалить
+secao:geral	General	Geral											
+secao:camera	Camera	Câmera	Caméra	Kamera	Visuale	Cámara	Cámara	カメラ	카메라	镜头	鏡頭	Kamera	Камера
+secao:a_pe	On foot	A pé	À pied	Zu Fuß	A piedi	A pie	A pie	徒歩	도보 시	徒步	徒步	Na piechotę	Пешком
+secao:veiculo	Land / water vehicles	Veículos terrestres/aquáticos	Véhicules terrestres et nautiques	Land-/Wasserfahrzeug	Veicoli terrestri e acquatici	Vehículos terrestres y embarcaciones	Vehículos terrestres y acuáticos	乗り物(陸/水)	지상/수상 이동 수단	陆地/水上载具	陸上 / 水上載具	W pojazdach lądowych i pływających	Наземный и водный транспорт
+secao:aeronaves	Aircraft	Aeronaves	Appareils aériens	Luftfahrzeuge	Velivoli	Aeronaves	Aeronave	航空機	항공기	飞行载具	飛行載具	W statkach powietrznych	Воздушный транспорт
+secao:bicicletas	Bicycles	Bicicletas	Vélo	Fahrrad	Bicicletta	Bicicletas	Bicicleta	自転車	자전거	自行车	單車	Na rowerze	Велосипед
+secao:nadar	Swimming	Nadar	Nage	Schwimmen	Nuoto	A nado	Nado	水中動作	수영	游泳	游泳	Podczas pływania	Плавание
+secao:paraquedas	Parachute	Paraquedas	Parachute	Fallschirm	Paracadute	Paracaídas	Paracaídas	パラシュート	낙하산		降落傘	Podczas lotu ze spadochronem	Парашют
+secao:combate	Combat	Combate	Combat	Kampf	Combattimento	Combate	Combate	戦闘	전투	战斗	戰鬥	Walka	Бой
+secao:corpo_a_corpo	Melee	Corpo a corpo	Corps à corps	Nahkampf	Corpo a corpo	Cuerpo a cuerpo	Cuerpo a cuerpo	近接戦闘	근접 전투	近战	近戰	Podczas walki wręcz	Ближний бой
+secao:menus	Game menus	Menus do jogo											
+secao:hud	HUD	HUD	Interface en jeu	HUD	Stile interfaccia	Interfaz	Interfaz	HUD	HUD	HUD	HUD	Interfejs	Интерфейс
+secao:inventario	Inventory	Inventário	Inventaire	Inventar	Inventario	Inventario	Inventario	所持品	인벤토리	物品栏	物品欄	Ekwipunek	
+secao:minijogos	Minigames	Minijogos											
+secao:modo_foto	Photo mode	Modo foto											
+secao:camera_celular	Phone camera	Câmera do celular											
+secao:gestos	Gestures	Gestos											
+secao:outros	Other	Outros	Autre	Sonstiges	Altro	Otros	Otro	その他	기타	其他	其他	Inne	

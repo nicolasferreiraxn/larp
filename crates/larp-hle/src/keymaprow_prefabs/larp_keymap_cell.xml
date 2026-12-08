@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rage__fwuiPrefab>
+ <Id>larp/keymap/larp_keymap_cell</Id>
+ <PrefabObject type="rage__fwuiGrid">
+  <LayoutParams>
+   <width value="200" />
+   <widthContentMode>CONTENT_MODE_RAW</widthContentMode>
+   <heightContentMode>CONTENT_MODE_AUTO</heightContentMode>
+   <horizontalAlignment>HALIGN_CENTER</horizontalAlignment>
+   <verticalAlignment>VALIGN_STRETCH</verticalAlignment>
+  </LayoutParams>
+  <BehaviorSet>
+   <Behaviors>
+    <Item type="uiScreenFocusableBehavior">
+     <Name>focusable</Name>
+    </Item>
+    <Item type="uiScreenSelectableBehavior">
+     <Name>remapSelectable</Name>
+     <Flags>OP_TRIGGER_FLAGS_ON_SELECT</Flags>
+     <CodeEventOp>
+      <EventData type="uiGenericEventData_HashString">
+       <data>larp_keymap_cell</data>
+      </EventData>
+      <EventChannel>UI_EVENT_CHANNEL_SETTINGS</EventChannel>
+     </CodeEventOp>
+     <HintText>IB_SELECT</HintText>
+     <Message>rage__fwuiInputMessageAccept</Message>
+    </Item>
+    <Item type="uiScreenSelectableBehavior">
+     <Name>clearSelectable</Name>
+     <Flags>OP_TRIGGER_FLAGS_ON_SELECT</Flags>
+     <CodeEventOp>
+      <EventData type="uiGenericEventData_HashString">
+       <data>larp_keymap_clear</data>
+      </EventData>
+      <EventChannel>UI_EVENT_CHANNEL_SETTINGS</EventChannel>
+     </CodeEventOp>
+     <HintText>IB_DELETE</HintText>
+     <Message>uiInputMessageDeleteInputMapping</Message>
+    </Item>
+    <Item type="uiBehaviorStyledState">
+     <Name>backgroundBodyStyle</Name>
+     <StyleConversion>
+      <SourceID>common_controls+list_item_background</SourceID>
+     </StyleConversion>
+     <Context>
+      <PathType>PATH_LOCAL</PathType>
+      <Path>RECT_Bg</Path>
+     </Context>
+    </Item>
+    <Item type="uiBehaviorStyledState">
+     <StyleConversion>
+      <SourceID>common_controls+list_item_text_body_conversion</SourceID>
+     </StyleConversion>
+     <Context>
+      <PathType>PATH_LOCAL</PathType>
+      <Path>SP_Key.TXT_Key</Path>
+     </Context>
+    </Item>
+   </Behaviors>
+  </BehaviorSet>
+  <BindingSet>
+   <LinkRequests>
+    <Item>
+     <MemberPath>
+      <PathType>PATH_LOCAL</PathType>
+      <Path>Enabled</Path>
+     </MemberPath>
+     <BindingSetup>
+      <Path>Enabled</Path>
+     </BindingSetup>
+     <LinkAttributes>OPTIONAL_LINK</LinkAttributes>
+    </Item>
+   </LinkRequests>
+  </BindingSet>
+  <Name>CELL</Name>
+  <Children>
+   <Item type="UIRectangle">
+    <LayoutParams>
+     <widthContentMode>CONTENT_MODE_AUTO</widthContentMode>
+     <heightContentMode>CONTENT_MODE_AUTO</heightContentMode>
+     <horizontalAlignment>HALIGN_STRETCH</horizontalAlignment>
+     <verticalAlignment>VALIGN_STRETCH</verticalAlignment>
+    </LayoutParams>
+    <SpecializedLayoutParams type="rage__fwuiStretchParams">
+     <Stretch>FILL</Stretch>
+    </SpecializedLayoutParams>
+    <Style>MENU_BACKGROUND_NEUTRAL_ENABLED</Style>
+    <Name>RECT_Bg</Name>
+   </Item>
+   <Item type="UIRectangle">
+    <LayoutParams>
+     <widthContentMode>CONTENT_MODE_AUTO</widthContentMode>
+     <heightContentMode>CONTENT_MODE_AUTO</heightContentMode>
+     <horizontalAlignment>HALIGN_STRETCH</horizontalAlignment>
+     <verticalAlignment>VALIGN_STRETCH</verticalAlignment>
+    </LayoutParams>
+    <BehaviorSet>
+     <Behaviors>
+      <Item type="uiBindingTriggerAnimationBehavior">
+       <Name>flash</Name>
+       <Animation>settings_menu/animations/input_mapping_flashing</Animation>
+       <Loop value="True" />
+       <StopOnValueComparisonMismatch value="True" />
+       <StopLoopOnValueComparisonMismatch value="True" />
+      </Item>
+     </Behaviors>
+    </BehaviorSet>
+    <BindingSet>
+     <LinkRequests>
+      <Item>
+       <MemberPath>
+        <PathType>PATH_LOCAL</PathType>
+        <Path>BehaviorSet.Behaviors.flash.Trigger</Path>
+       </MemberPath>
+       <BindingSetup>
+        <Path>Capturing</Path>
+       </BindingSetup>
+       <LinkAttributes>OPTIONAL_LINK</LinkAttributes>
+      </Item>
+      <Item>
+       <MemberPath>
+        <PathType>PATH_LOCAL</PathType>
+        <Path>Visible</Path>
+       </MemberPath>
+       <BindingSetup>
+        <Path>Capturing</Path>
+       </BindingSetup>
+       <LinkAttributes>OPTIONAL_LINK</LinkAttributes>
+      </Item>
+     </LinkRequests>
+    </BindingSet>
+    <SpecializedLayoutParams type="rage__fwuiStretchParams">
+     <Stretch>FILL</Stretch>
+    </SpecializedLayoutParams>
+    <Style>MENU_BACKGROUND_FOCUSED_ENABLED</Style>
+    <Name>RECT_Flash</Name>
+    <Visible value="False" />
+   </Item>
+   <Item type="UIImage">
+    <LayoutParams>
+     <width value="24" />
+     <height value="24" />
+     <widthContentMode>CONTENT_MODE_RAW</widthContentMode>
+     <heightContentMode>CONTENT_MODE_RAW</heightContentMode>
+     <horizontalAlignment>HALIGN_RIGHT</horizontalAlignment>
+     <verticalAlignment>VALIGN_TOP</verticalAlignment>
+    </LayoutParams>
+    <BindingSet>
+     <LinkRequests>
+      <Item>
+       <MemberPath>
+        <PathType>PATH_LOCAL</PathType>
+        <Path>Visible</Path>
+       </MemberPath>
+       <BindingSetup>
+        <Path>Conflict</Path>
+       </BindingSetup>
+       <LinkAttributes>OPTIONAL_LINK</LinkAttributes>
+      </Item>
+     </LinkRequests>
+    </BindingSet>
+    <SpecializedLayoutParams type="rage__fwuiStretchParams" />
+    <Name>IMG_CellConflict</Name>
+    <Color>COLOR_VALUE_NEGATIVE</Color>
+    <Visible value="False" />
+    <TextureDictionary>controls_core</TextureDictionary>
+    <Texture>alert_halo</Texture>
+   </Item>
+   <Item type="rage__fwuiStackPanel">
+    <LayoutParams>
+     <topMargin value="16" />
+     <bottomMargin value="16" />
+     <widthContentMode>CONTENT_MODE_AUTO</widthContentMode>
+     <heightContentMode>CONTENT_MODE_AUTO</heightContentMode>
+     <horizontalAlignment>HALIGN_CENTER</horizontalAlignment>
+     <verticalAlignment>VALIGN_CENTER</verticalAlignment>
+    </LayoutParams>
+    <SpecializedLayoutParams type="rage__StackPanelParams">
+     <padding value="8" />
+     <orientation>PANEL_ORIENT_HORIZONTAL</orientation>
+    </SpecializedLayoutParams>
+    <Name>SP_Key</Name>
+    <Children>
+     <Item type="UIIcon">
+      <LayoutParams>
+       <horizontalAlignment>HALIGN_CENTER</horizontalAlignment>
+       <verticalAlignment>VALIGN_CENTER</verticalAlignment>
+      </LayoutParams>
+      <BindingSet>
+       <LinkRequests>
+        <Item>
+         <MemberPath>
+          <PathType>PATH_LOCAL</PathType>
+          <Path>IconToken</Path>
+         </MemberPath>
+         <BindingSetup>
+          <Path>Token</Path>
+         </BindingSetup>
+         <LinkAttributes>OPTIONAL_LINK</LinkAttributes>
+        </Item>
+       </LinkRequests>
+      </BindingSet>
+      <Style>PROMPT_ACTION_ICON</Style>
+      <Name>ICN_Key</Name>
+     </Item>
+     <Item type="UIText">
+      <LayoutParams>
+       <widthContentMode>CONTENT_MODE_AUTO</widthContentMode>
+       <heightContentMode>CONTENT_MODE_AUTO</heightContentMode>
+       <horizontalAlignment>HALIGN_CENTER</horizontalAlignment>
+       <verticalAlignment>VALIGN_CENTER</verticalAlignment>
+      </LayoutParams>
+      <BindingSet>
+       <LinkRequests>
+        <Item>
+         <MemberPath>
+          <PathType>PATH_LOCAL</PathType>
+          <Path>RawText</Path>
+         </MemberPath>
+         <BindingSetup>
+          <Path>Text</Path>
+         </BindingSetup>
+         <LinkAttributes>OPTIONAL_LINK</LinkAttributes>
+        </Item>
+       </LinkRequests>
+      </BindingSet>
+      <Style>MENU_TEXT_NEUTRAL_ENABLED</Style>
+      <Name>TXT_Key</Name>
+      <HAlign>CENTER</HAlign>
+     </Item>
+    </Children>
+   </Item>
+  </Children>
+ </PrefabObject>
+</rage__fwuiPrefab>

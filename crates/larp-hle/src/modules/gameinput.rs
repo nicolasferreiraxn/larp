@@ -284,6 +284,14 @@ fn maps_keys() -> bool {
     ACTIVITY.maps_keys(mouse::controls_mode(), HOST_PAD_USED.load(Ordering::Relaxed), now())
 }
 
+/// A pad of the host (XInput or PlayStation; not the keyboard's stand-in)
+/// pressed something in the last ~0.3 s: `crate::lastinput` tells a real
+/// pad from the stand-in pad's echo of the keyboard and mouse.
+pub(crate) fn host_pad_recent() -> bool {
+    let now = now();
+    ACTIVITY.0.iter().any(|until| now < until.load(Ordering::Relaxed))
+}
+
 #[cfg(test)]
 #[test]
 fn idle_or_disconnected_pads_hand_mapped_input_back_without_stealing_it_from_another_pad() {
@@ -535,6 +543,12 @@ fn menu_poll_state(pads: &[Option<PadState>; PADS], keys: &[KeyState]) -> (u32, 
 /// the title gets pads at rest and no keys.
 fn menu_input(pads: &[Option<PadState>; PADS], keys: &[KeyState]) -> bool {
     use crate::settings as menu;
+    // The key-mapping page of the title's settings (`crate::keymapscreen`,
+    // `LARP_KEYMAP_SCREEN`): while it captures a key the title gets no input
+    // from this poll.
+    if crate::keymapscreen::poll(keys.iter().map(|k| k.virtual_key)) {
+        return true;
+    }
     let (held, pad_buttons, raw_vks) = menu_poll_state(pads, keys);
     let pad_pressed = pads.iter().flatten().any(PadState::pressed);
     if pad_pressed || !keys.is_empty() {
@@ -1865,22 +1879,83 @@ mod host {
         }
     }
 
-    /// Keys held down while our process has focus, none without it.
+    /// Keys held down while our process has focus, none without it. A key
+    /// already down when the focus comes back (Alt and Tab of an Alt+Tab, a
+    /// key pressed in another window) is left out until it is released: it
+    /// was not pressed for the title.
     pub(super) fn keys() -> Vec<KeyState> {
+        static HAD_FOCUS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+        static HELD_AT_FOCUS: std::sync::Mutex<[u64; 4]> = std::sync::Mutex::new([0; 4]);
         if !focused() {
+            HAD_FOCUS.store(false, Ordering::Relaxed);
             return Vec::new();
         }
+        let just_focused = !HAD_FOCUS.swap(true, Ordering::Relaxed);
         // Left/right modifier keys only, as devices report them; no mouse buttons (below 0x08).
-        let held = (0x08..=0xFE_u8)
+        let held: Vec<u8> = (0x08..=0xFE_u8)
             .filter(|vk| !(0x10..=0x12).contains(vk))
             // SAFETY: plain queries.
-            .filter(|&vk| unsafe { GetAsyncKeyState(i32::from(vk)) } < 0);
-        key_states(held)
+            .filter(|&vk| unsafe { GetAsyncKeyState(i32::from(vk)) } < 0)
+            .collect();
+        let mut ignored = HELD_AT_FOCUS.lock().unwrap_or_else(|e| e.into_inner());
+        let kept = keys_after_focus(&held, &mut ignored, just_focused);
+        if just_focused && kept.len() != held.len() {
+            tracing::info!(
+                held_at_focus = %held.iter().filter(|vk| !kept.contains(vk)).map(|vk| format!("{vk:#04x}")).collect::<Vec<_>>().join(","),
+                "input: keys already down when the focus came back are left out until released (Alt+Tab back)"
+            );
+        }
+        key_states(kept.into_iter())
+    }
+
+    /// The keys to give the title: `held` now, less those already down when
+    /// the focus came back (`ignored`, a set of virtual keys, filled at
+    /// `just_focused`), each until it is released.
+    pub(super) fn keys_after_focus(held: &[u8], ignored: &mut [u64; 4], just_focused: bool) -> Vec<u8> {
+        let bit = |vk: u8| (usize::from(vk) / 64, 1u64 << (vk % 64));
+        if just_focused {
+            *ignored = [0; 4];
+            for &vk in held {
+                let (w, b) = bit(vk);
+                ignored[w] |= b;
+            }
+        }
+        // A key no longer held is no longer ignored.
+        let mut still = [0u64; 4];
+        for &vk in held {
+            let (w, b) = bit(vk);
+            still[w] |= b;
+        }
+        for (i, s) in ignored.iter_mut().zip(still) {
+            *i &= s;
+        }
+        held.iter().copied().filter(|&vk| {
+            let (w, b) = bit(vk);
+            ignored[w] & b == 0
+        }).collect()
     }
 
     #[cfg(test)]
     mod tests {
         use super::*;
+
+        /// Keys down when the focus comes back (Alt, Tab) are left out until
+        /// released; a key pressed afterwards goes through; a released key
+        /// pressed again goes through.
+        #[test]
+        fn keys_down_at_focus_wait_for_their_release() {
+            let mut ignored = [0u64; 4];
+            assert!(keys_after_focus(&[0xA4, 0x09], &mut ignored, true).is_empty());
+            assert_eq!(keys_after_focus(&[0xA4, 0x09, b'W'], &mut ignored, false), [b'W']);
+            assert_eq!(keys_after_focus(&[0xA4], &mut ignored, false), Vec::<u8>::new());
+            assert_eq!(keys_after_focus(&[0xA4, 0x09], &mut ignored, false), [0x09]);
+            assert_eq!(keys_after_focus(&[], &mut ignored, false), Vec::<u8>::new());
+            assert_eq!(keys_after_focus(&[0xA4], &mut ignored, false), [0xA4]);
+            // No key down at the focus: nothing is held back.
+            let mut none = [0u64; 4];
+            assert_eq!(keys_after_focus(&[], &mut none, true), Vec::<u8>::new());
+            assert_eq!(keys_after_focus(&[0xA4], &mut none, false), [0xA4]);
+        }
 
         #[test]
         fn key_states_preserve_order_and_virtual_keys() {
@@ -1897,13 +1972,32 @@ mod host {
     fn key_states(held: impl Iterator<Item = u8>) -> Vec<KeyState> {
         held.map(|vk| KeyState {
             // SAFETY: plain query.
-            scan_code: unsafe { MapVirtualKeyW(u32::from(vk), MAPVK_VK_TO_VSC_EX) },
+            scan_code: extended_scan(vk, unsafe { MapVirtualKeyW(u32::from(vk), MAPVK_VK_TO_VSC_EX) }),
             virtual_key: vk,
             // shortcut: no characters (code point 0);
             // the title reads scan codes and virtual keys only.
             ..Default::default()
         })
         .collect()
+    }
+
+    /// With the native keyboard (`LARP_NATIVE_KBM=1`; otherwise the scan code
+    /// as `MapVirtualKeyW` gives it), the scan code with the `0xE0` prefix for
+    /// the keys that only exist extended (the arrows, Insert/Delete, Home/End,
+    /// Page Up/Down, the right Ctrl/Alt, the Windows keys, Apps, Numpad /).
+    /// `MapVirtualKeyW` gives the arrows and the block above them without it
+    /// (the numeric keypad's scan codes), and the title's keyboard (`0x43a1f60`,
+    /// build 1.0.2.1) makes a virtual key 0x21..0x2e whose scan code lacks the
+    /// prefix (`0x43a20a0`: `(scan & 0xe000) == 0xe000`) into the keypad's
+    /// key: the arrows reached the mapper as `KEY_NUMPAD8/2/4/6`. Enter keeps
+    /// the main Enter's code (extended it would be `KEY_NUMPADENTER`).
+    pub(super) fn extended_scan(vk: u8, scan: u32) -> u32 {
+        let extended = matches!(vk, 0x21..=0x28 | 0x2d | 0x2e | 0x5b..=0x5d | 0x6f | 0xa3 | 0xa5);
+        if extended && scan & 0xff != 0 && crate::nativekbm::requested() {
+            0xe000 | (scan & 0xff)
+        } else {
+            scan
+        }
     }
 
     /// The foreground window is one of ours (the title's or our fallback).
@@ -1916,6 +2010,16 @@ mod host {
         }
     }
 
+    /// With the native keyboard off (`LARP_NATIVE_KBM` unset, as in the
+    /// tests and on main) the scan code is `MapVirtualKeyW`'s, unchanged.
+    #[cfg(test)]
+    #[test]
+    fn the_scan_code_is_unchanged_without_the_native_keyboard() {
+        // Arrows, Insert, Delete, a Windows key, Numpad /, right Ctrl/Alt, a letter.
+        for vk in [0x25u8, 0x26, 0x27, 0x28, 0x2d, 0x2e, 0x5b, 0x6f, 0xa3, 0xa5, 0x41] {
+            assert_eq!(extended_scan(vk, 0x4b), 0x4b, "{vk:#x}");
+        }
+    }
 }
 
 /// `LARP_TRAINER=1` (off by default): a page shared with a mod menu running inside the title

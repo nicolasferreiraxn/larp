@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rage__fwuiPrefab>
+ <Id>larp/keymap/larp_keymap_valor</Id>
+ <PrefabObject type="rage__fwuiGrid">
+  <BehaviorSet>
+   <Behaviors>
+    <Item type="uiScreenFocusableBehavior">
+     <Name>focusable</Name>
+    </Item>
+    <Item type="uiBehaviorStyledState">
+     <StyleConversion>
+      <SourceID>common_controls+list_item_text_body_conversion</SourceID>
+     </StyleConversion>
+     <Context>
+      <PathType>PATH_LOCAL</PathType>
+      <Path>PRE_Labeled_Icon.TXT_Label</Path>
+     </Context>
+    </Item>
+    <Item type="uiBehaviorStyledState">
+     <StyleConversion>
+      <SourceID>common_controls+list_item_text_body_conversion</SourceID>
+     </StyleConversion>
+     <Context>
+      <PathType>PATH_LOCAL</PathType>
+      <Path>PRE_Labeled_Icon.IMG_Icon</Path>
+     </Context>
+    </Item>
+    <Item type="uiBehaviorStyledState">
+     <Name>backgroundBodyStyle</Name>
+     <StyleConversion>
+      <SourceID>common_controls+list_item_background</SourceID>
+     </StyleConversion>
+     <Context>
+      <PathType>PATH_LOCAL</PathType>
+      <Path>Background</Path>
+     </Context>
+    </Item>
+    <Item type="rage__fwuiNarrationSourceOnFocusBehavior">
+     <FocusSources>
+      <Item type="rage__fwuiNarrationSourceUIObject">
+       <Context>
+        <PathType>PATH_LOCAL</PathType>
+        <Path>PRE_Labeled_Icon.TXT_Label</Path>
+       </Context>
+      </Item>
+      <Item type="rage__fwuiNarrationSourceUIObject">
+       <Context>
+        <PathType>PATH_LOCAL</PathType>
+        <Path>PRE_Labeled_Icon.IMG_Icon</Path>
+       </Context>
+      </Item>
+      <Item type="rage__fwuiAggregateNarrationSource">
+       <Sources>
+        <Item type="rage__fwuiNarrationSourceUIObject">
+         <Context>
+          <PathType>PATH_LOCAL</PathType>
+          <Path>@.GRD_List_And_Counter.SP_ItemCounter.TXT_ItemCount_X</Path>
+         </Context>
+        </Item>
+        <Item type="rage__fwuiNarrationSourceUIObject">
+         <Context>
+          <PathType>PATH_LOCAL</PathType>
+          <Path>@.GRD_List_And_Counter.SP_ItemCounter.TXT_ItemCount_Y</Path>
+         </Context>
+        </Item>
+       </Sources>
+       <FormatString>UI_NARRATION_FORMAT_7</FormatString>
+      </Item>
+      <Item type="rage__fwuiNarrationSourceUIObject">
+       <Context>
+        <PathType>PATH_LOCAL</PathType>
+        <Path>TXT_Value</Path>
+       </Context>
+      </Item>
+     </FocusSources>
+    </Item>
+   </Behaviors>
+  </BehaviorSet>
+  <BindingSet>
+   <LinkRequests>
+    <Item>
+     <MemberPath>
+      <PathType>PATH_LOCAL</PathType>
+      <Path>Enabled</Path>
+     </MemberPath>
+     <BindingSetup>
+      <Path>Enabled</Path>
+     </BindingSetup>
+    </Item>
+   </LinkRequests>
+  </BindingSet>
+  <Style>MENU_LISTITEM_LAYOUT_PARAMS</Style>
+  <Children>
+   <Item type="UIRectangle">
+    <LayoutParams>
+     <widthContentMode>CONTENT_MODE_AUTO</widthContentMode>
+     <heightContentMode>CONTENT_MODE_AUTO</heightContentMode>
+     <horizontalAlignment>HALIGN_STRETCH</horizontalAlignment>
+     <verticalAlignment>VALIGN_STRETCH</verticalAlignment>
+    </LayoutParams>
+    <SpecializedLayoutParams type="rage__fwuiStretchParams">
+     <Stretch>FILL</Stretch>
+    </SpecializedLayoutParams>
+    <DependencyLayoutParams type="rage__GridChildParams">
+     <columnSpan value="5" />
+    </DependencyLayoutParams>
+    <Style>MENU_BACKGROUND_NEUTRAL_ENABLED</Style>
+    <Name>Background</Name>
+   </Item>
+   <Item type="rage__fwuiPanel">
+    <LayoutParams>
+     <widthContentMode>CONTENT_MODE_AUTO</widthContentMode>
+     <heightContentMode>CONTENT_MODE_AUTO</heightContentMode>
+     <horizontalAlignment>HALIGN_STRETCH</horizontalAlignment>
+     <verticalAlignment>VALIGN_BOTTOM</verticalAlignment>
+    </LayoutParams>
+    <DependencyLayoutParams type="rage__GridChildParams">
+     <columnSpan value="5" />
+    </DependencyLayoutParams>
+    <Name>PRE_Divider</Name>
+    <Children>
+     <Item type="UIRectangle">
+      <LayoutParams>
+       <height value="3" />
+       <widthContentMode>CONTENT_MODE_AUTO</widthContentMode>
+       <heightContentMode>CONTENT_MODE_RAW</heightContentMode>
+       <horizontalAlignment>HALIGN_STRETCH</horizontalAlignment>
+       <verticalAlignment>VALIGN_TOP</verticalAlignment>
+      </LayoutParams>
+      <SpecializedLayoutParams type="rage__fwuiStretchParams">
+       <Stretch>FILL</Stretch>
+      </SpecializedLayoutParams>
+      <Style>DIVIDER_LIGHT_GRADIENT_FADE_RIGHT</Style>
+      <Name>RECT_Divider</Name>
+     </Item>
+    </Children>
+   </Item>
+   <Item type="rage__fwuiGrid">
+    <LayoutParams>
+     <topMargin value="32" />
+     <bottomMargin value="32" />
+     <widthContentMode>CONTENT_MODE_AUTO</widthContentMode>
+     <heightContentMode>CONTENT_MODE_AUTO</heightContentMode>
+     <horizontalAlignment>HALIGN_STRETCH</horizontalAlignment>
+     <verticalAlignment>VALIGN_CENTER</verticalAlignment>
+    </LayoutParams>
+    <SpecializedLayoutParams type="rage__GridParams">
+     <columns>
+      <Item>
+       <type>SIZING_TYPE_AUTO</type>
+      </Item>
+      <Item />
+     </columns>
+    </SpecializedLayoutParams>
+    <DependencyLayoutParams type="rage__GridChildParams">
+     <column value="1" />
+    </DependencyLayoutParams>
+    <Name>PRE_Labeled_Icon</Name>
+    <Children>
+     <Item type="UIImage">
+      <LayoutParams>
+       <width value="64" />
+       <height value="64" />
+       <widthContentMode>CONTENT_MODE_RAW</widthContentMode>
+       <heightContentMode>CONTENT_MODE_RAW</heightContentMode>
+       <horizontalAlignment>HALIGN_LEFT</horizontalAlignment>
+       <verticalAlignment>VALIGN_CENTER</verticalAlignment>
+      </LayoutParams>
+      <BindingSet>
+       <LinkRequests>
+        <Item>
+         <MemberPath>
+          <PathType>PATH_LOCAL</PathType>
+          <Path>Visible</Path>
+         </MemberPath>
+         <BindingSetup>
+          <Path>Enabled</Path>
+         </BindingSetup>
+         <Converter type="rage__fwuiValueConversionFromRegistry">
+          <SourceID>common_controls+invert_bool</SourceID>
+         </Converter>
+        </Item>
+       </LinkRequests>
+      </BindingSet>
+      <SpecializedLayoutParams type="rage__fwuiStretchParams" />
+      <Name>IMG_Icon</Name>
+      <TextureDictionary>controls_core</TextureDictionary>
+      <Texture>lock</Texture>
+      <AltText>MENU_ITEM_LOCKED</AltText>
+     </Item>
+     <Item type="UIText">
+      <LayoutParams>
+       <widthContentMode>CONTENT_MODE_AUTO</widthContentMode>
+       <heightContentMode>CONTENT_MODE_AUTO</heightContentMode>
+       <horizontalAlignment>HALIGN_STRETCH</horizontalAlignment>
+       <verticalAlignment>VALIGN_CENTER</verticalAlignment>
+      </LayoutParams>
+      <BindingSet>
+       <LinkRequests>
+        <Item>
+         <MemberPath>
+          <PathType>PATH_LOCAL</PathType>
+          <Path>Text</Path>
+         </MemberPath>
+         <BindingSetup>
+          <Path>Name</Path>
+         </BindingSetup>
+        </Item>
+       </LinkRequests>
+      </BindingSet>
+      <DependencyLayoutParams type="rage__GridChildParams">
+       <column value="1" />
+      </DependencyLayoutParams>
+      <Style>MENU_TEXT_NEUTRAL_ENABLED</Style>
+      <Name>TXT_Label</Name>
+      <IsRichText value="True" />
+     </Item>
+    </Children>
+   </Item>
+   <Item type="UIText">
+    <LayoutParams>
+     <widthContentMode>CONTENT_MODE_AUTO</widthContentMode>
+     <heightContentMode>CONTENT_MODE_AUTO</heightContentMode>
+     <horizontalAlignment>HALIGN_STRETCH</horizontalAlignment>
+     <verticalAlignment>VALIGN_CENTER</verticalAlignment>
+    </LayoutParams>
+    <BindingSet>
+     <LinkRequests>
+      <Item>
+       <MemberPath>
+        <PathType>PATH_LOCAL</PathType>
+        <Path>Text</Path>
+       </MemberPath>
+       <BindingSetup>
+        <Path>Description</Path>
+       </BindingSetup>
+       <LinkAttributes>OPTIONAL_LINK</LinkAttributes>
+      </Item>
+     </LinkRequests>
+    </BindingSet>
+    <DependencyLayoutParams type="rage__GridChildParams">
+     <column value="3" />
+    </DependencyLayoutParams>
+    <Style>MENU_TEXT_NEUTRAL_ENABLED</Style>
+    <Name>TXT_Value</Name>
+    <HAlign>RIGHT</HAlign>
+    <IsRichText value="True" />
+   </Item>
+  </Children>
+ </PrefabObject>
+</rage__fwuiPrefab>
