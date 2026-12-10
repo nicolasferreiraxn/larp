@@ -957,9 +957,10 @@ static FUNCTIONS: Table<24> = {
 };
 
 mod blobs;
-pub(crate) use blobs::{WindowsIdentity, set_windows_identity};
+pub(crate) use blobs::{WindowsIdentity, set_legacy_stamp, set_windows_identity};
 mod created;
 pub(crate) mod host;
+mod inflight;
 mod known;
 mod make;
 mod manifest;
@@ -1027,6 +1028,7 @@ pub(crate) fn prepare_host() {
 pub fn save_pipeline_cache() {
     blobs::end();
     blobs::save_created();
+    make::say_after_hold("the end");
 }
 
 /// The diagnostics report's line of the pipeline blobs (`blobs::report`).

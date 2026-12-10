@@ -58,6 +58,62 @@ unsafe extern "C" fn audio_output_mode(regs: *mut larp_loader::callhook::Regs) {
     }
 }
 
+/// The title's code a frame rate above 60 relies on (`LARP_FRAME_RATE`,
+/// `larp_gpu::frame`), build 1.0.2.1, offsets in the image with their exact
+/// bytes (RIP-relative operands included, so the check is per build):
+/// - `0x224359a`: the frame time is made from the cap (`+0x660`), clamped
+///   at 1000;
+/// - `0x22435d9`: the game clock's least step is 1/cap;
+/// - `0x2241fdb`: that rate is the same field;
+/// - `0x222605a`: the clock reads the least step (it takes real time);
+/// - `0x247ab78`, `0x247ab95`: the device interval is read from a table;
+/// - `0x61ece60`: the table, intervals of a 60 Hz and a 120 Hz display.
+const FRAME_RATE_SITES: &[(usize, &[u8])] = &[
+    (0x224_359a, &[0x8b, 0x86, 0x10, 0x02, 0x00, 0x00, 0xba, 0xe8, 0x03, 0x00, 0x00]),
+    (
+        0x224_35d9,
+        &[
+            0xe8, 0xf2, 0xe9, 0xff, 0xff, 0xc5, 0xfa, 0x10, 0x0d, 0xf2, 0x38, 0xd8, 0x03, 0xc5, 0xf2, 0x5e, 0xc0, 0xc5,
+            0xfa, 0x11, 0x05, 0x52, 0x62, 0x60, 0x04,
+        ],
+    ),
+    (
+        0x224_1fdb,
+        &[
+            0x83, 0xb8, 0x10, 0x02, 0x00, 0x00, 0x00, 0x74, 0x12, 0xe8, 0xc7, 0xa1, 0xe0, 0x02, 0x8b, 0x80, 0x10, 0x02,
+            0x00, 0x00,
+        ],
+    ),
+    (0x222_605a, &[0xc5, 0xfa, 0x10, 0x25, 0xe2, 0x37, 0x62, 0x04]),
+    (0x247_ab78, &[0x48, 0x8d, 0x15, 0xe1, 0x22, 0xd7, 0x03]),
+    (0x247_ab95, &[0x44, 0x8b, 0x04, 0x88]),
+    (
+        0x61e_ce60,
+        &[
+            0x1b, 0x41, 0x00, 0x00, 0x1b, 0x41, 0x00, 0x00, 0x35, 0x82, 0x00, 0x00, 0x50, 0xc3, 0x00, 0x00, 0x6b, 0x04,
+            0x01, 0x00, 0x8d, 0x20, 0x00, 0x00, 0x8d, 0x20, 0x00, 0x00, 0x1b, 0x41, 0x00, 0x00, 0xa8, 0x61, 0x00, 0x00,
+            0x35, 0x82, 0x00, 0x00,
+        ],
+    ),
+];
+
+/// Lets a `LARP_FRAME_RATE` above 60 replace the title's frame interval
+/// (`larp_gpu::frame::allow_rate_override`) only on build 1.0.2.1 and only
+/// when every site the override relies on has its bytes. Reads only.
+pub fn frame_rate_check(blake3_hex: &str, base: usize) {
+    let ok = blake3_hex == RETAIL_BUILD
+        && FRAME_RATE_SITES.iter().all(|&(rva, want)| {
+            // SAFETY: the image of build 1.0.2.1 (its hash), mapped at
+            // `base`; a read of its code and data.
+            let have = unsafe { std::slice::from_raw_parts((base + rva) as *const u8, want.len()) };
+            if have != want {
+                tracing::warn!("frame rate: title+{rva:#x} is {have:02x?}, expected {want:02x?}");
+            }
+            have == want
+        });
+    larp_gpu::frame::allow_rate_override(ok);
+}
+
 /// Points the early return of the title's audio mix, taken when it has no
 /// output stream, at the function's own exit that gives the stream
 /// manager's lock back, and says when the title runs without an output
@@ -1273,6 +1329,8 @@ static INGAME_TICK: AtomicUsize = AtomicUsize::new(0);
 extern "system" fn ingame_ticking(state: usize) -> usize {
     // SAFETY: the function as it was; its caller passes the state alone.
     let original: extern "system" fn(usize) -> usize = unsafe { std::mem::transmute(INGAME_TICK.load(Ordering::Acquire)) };
+    // The game is in play: the title's frame reset is held (`larp_gpu::frame_reset`).
+    larp_gpu::frame_reset::ingame_tick();
     larp_hle::reflex::tick_begin();
     let result = original(state);
     larp_hle::reflex::tick_end();

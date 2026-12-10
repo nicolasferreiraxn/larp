@@ -4,6 +4,90 @@
 [![Latest Release](https://img.shields.io/github/v/release/larpcity/larp?label=latest%20stable)](https://github.com/larpcity/larp/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
+> ## This branch: `jogo/v1.3.0`, native keyboard and mouse
+>
+> This is **nicolasferreiraxn's fork**, not an official LarpCity build. It is LarpCity **v1.3.0** (`f2d29fea`, the commit of the official v1.3.0 release) plus our work on **native keyboard and mouse** for build 1.0.2.1. Official builds come only from [larpcity/larp](https://github.com/larpcity/larp/releases). Report problems with this build in this fork's issues, not upstream. The pieces of this work are being upstreamed one PR at a time (#2144, #2146, #2148, #2149, #2172, #2844; #2147 is merged).
+>
+> ### Download and install
+> The fork's [Releases](https://github.com/nicolasferreiraxn/larp/releases) have `larp-nossa-v1.3.0-N-windows-nvidia.zip`, built by GitHub Actions from this branch (`.github/workflows/release-nossa.yml`), with its SHA-256.
+> 1. Install the **official** [LarpCity v1.3.0](https://github.com/larpcity/larp/releases/tag/v1.3.0) FULL package (`larp-v1.3.0-windows-FULL.zip`) and set it up as its README says (`configure.cmd`, `nv-profile`).
+> 2. Keep the official `Larp\bin\larp.exe` (rename it `larp-official.exe`) so you can go back.
+> 3. Extract our zip into the folder that **contains** `Larp` (you must not end up with `Larp\Larp`). It replaces `Larp\bin\larp.exe` and adds `LEIA-ME-nossa.txt`, `nossa.example.ini` and `LICENSE-nossa.txt`.
+> 4. Start `series-x.cmd` / `series-s.cmd` as usual. **No `.bat` and no variables:** this build turns the native path on by itself.
+>
+> It uses the official package's `bin\shader-replace`, `dlss`, `fsr` and `D3D12` (no shader changed since v1.3.0). Your saves, `options.ini` and `controls.ini` are untouched.
+>
+> ### 144 fps
+> `options.ini` (read by the official launcher) only takes 30, 40 or 60. Copy `nossa.example.ini` to `nossa.ini` in the same `Larp\` folder and uncomment `LARP_FRAME_RATE = 144` (any value from 61 to 1000; 1000 = no cap). Only with build 1.0.2.1 of the game: on any other build larp logs a warning and keeps 60. Your monitor's refresh rate and V-Sync still apply.
+>
+> ### What is native
+> - **Keyboard and mouse go into the game's own control system**, the way RDR2 PC does it. There is no key-to-virtual-pad translation, and **upstream's keyboard/mouse-to-pad path is off** in this build. Prompts and the device the game shows follow real input, so they stay on PC while you use keyboard and mouse. A controller works as in upstream, and a controller left plugged in with a drifting stick no longer holds the mouse back. `F10 → Controls → Input mode: Gamepad` turns our path off.
+> - **Mouse look**, and **flying with the mouse** from an aircraft's pilot seat.
+> - **PC prompt icons**: on-screen prompts show the bound key or mouse button (one WASD icon for "move"); a keyboard and mouse picture replaces the pad art in Settings → Controls.
+> - **Key mapping inside the game's own Settings** (a "Mouse and keyboard" page): two keys per action, conflicts marked, restore defaults. Saved in `Larp\keymappings.xml`.
+> - **Mouse pointer in the game's menus.**
+> - **Frame rate above 60** (see above).
+>
+> **Not on in this build:** the game's hidden Graphics tab in Settings, unhidden by our layer, is **off by default**. To try it, add `LARP_GRAPHICS_MENU = 1` to `Larp\nossa.ini`. Nothing above depends on it. Graphics settings stay in larp's `F10` menu, as in upstream.
+>
+> Docs: [`docs/controles-nativos.md`](docs/controles-nativos.md), [`docs/key-tables.md`](docs/key-tables.md), [`docs/mapeamento-teclado.md`](docs/mapeamento-teclado.md), [`docs/teclado-tela-controles.md`](docs/teclado-tela-controles.md), [`docs/cursor-menus.md`](docs/cursor-menus.md), and, for the optional Graphics tab, [`docs/graficos-menu.md`](docs/graficos-menu.md).
+>
+> ### Changing a default
+> Every default is a `LARP_*` switch ([`docs/environment-variables.md`](docs/environment-variables.md)). The official launcher clears the shell's `LARP_*`, so put the line in `Larp\nossa.ini` (it wins over the launcher and the defaults). For example, `LARP_NATIVE_KBM = 0` goes back to upstream's keyboard path. If you run `larp.exe` directly, a variable you set yourself also wins over the defaults. Diagnostic probes and extra logs are off.
+>
+> ### Game files
+> **This branch and its releases contain no game files.** The key-mapping page's row is built at run time from your own game's UI files: larp keeps the game's own row as the game loads it and changes two links, so nothing of the game is stored in the program. The page's names and descriptions in languages other than English and Portuguese are read from your game's own texts at run time. You need your own copy of the game, build 1.0.2.1. Every hook compares that build's code bytes first; on any other build it logs a warning and stays out.
+>
+> **On purpose, unlike upstream:** upstream input changes since v1.2.5-rc.1 (#3212, #3864, the flight claims in `mnk_pad`) are left out. This branch's input path is the one tested in game.
+>
+> ### Thanks
+> **Tang** ([Tang000010](https://github.com/Tang000010) on GitHub, btb_100 on Discord) reviewed our key-mapping code and found real bugs in it (where a key comes from, the mapper state after an injection, applying with nothing changed, the prompt icons' key snapshot, Esc following the mapper, the HUD mouse icon, right-side modifier labels, keypad Enter, the pad-as-keyboard sensitivity), and gave us the input context tree that the Esc rule and the conflict check use. Thank you.
+>
+> Licensed under GPL-3.0-or-later, like upstream. Each release names the commit it was built from.
+>
+> ---
+>
+> ## Este branch: `jogo/v1.3.0`, teclado e mouse nativos (português)
+>
+> Este é o **fork de nicolasferreiraxn**, não é uma build oficial da LarpCity. É a LarpCity **v1.3.0** (`f2d29fea`, o commit da release oficial v1.3.0) mais o nosso trabalho de **teclado e mouse nativos** para a build 1.0.2.1. Builds oficiais só em [larpcity/larp](https://github.com/larpcity/larp/releases). Problemas com esta build vão nas issues deste fork, não no upstream. As partes deste trabalho estão indo para o upstream uma PR por vez (#2144, #2146, #2148, #2149, #2172, #2844; a #2147 já entrou).
+>
+> ### Baixar e instalar
+> Os [Releases](https://github.com/nicolasferreiraxn/larp/releases) do fork têm `larp-nossa-v1.3.0-N-windows-nvidia.zip`, compilado pelo GitHub Actions a partir deste branch (`.github/workflows/release-nossa.yml`), com o SHA-256.
+> 1. Instale o pacote FULL **oficial** da [LarpCity v1.3.0](https://github.com/larpcity/larp/releases/tag/v1.3.0) (`larp-v1.3.0-windows-FULL.zip`) e configure como o README dele manda (`configure.cmd`, `nv-profile`).
+> 2. Guarde o `Larp\bin\larp.exe` oficial (renomeie para `larp-official.exe`) para poder voltar.
+> 3. Extraia o nosso zip na pasta que **contém** a `Larp` (não pode ficar `Larp\Larp`). Ele troca o `Larp\bin\larp.exe` e acrescenta `LEIA-ME-nossa.txt`, `nossa.example.ini` e `LICENSE-nossa.txt`.
+> 4. Abra `series-x.cmd` / `series-s.cmd` como sempre. **Sem `.bat` e sem variáveis:** esta build liga o caminho nativo sozinha.
+>
+> Usa o `bin\shader-replace`, `dlss`, `fsr` e `D3D12` do pacote oficial (nenhum shader mudou desde a v1.3.0). Saves, `options.ini` e `controls.ini` não são tocados.
+>
+> ### 144 fps
+> O `options.ini` (lido pelo lançador oficial) só aceita 30, 40 ou 60. Copie `nossa.example.ini` para `nossa.ini` na mesma pasta `Larp\` e tire o `;` de `LARP_FRAME_RATE = 144` (qualquer valor de 61 a 1000; 1000 = sem limite). Só com a build 1.0.2.1 do jogo: em outra build o larp avisa no log e fica em 60. A taxa do monitor e o V-Sync continuam valendo.
+>
+> ### O que é nativo
+> - **Teclado e mouse entram no sistema de controles do próprio jogo**, como no RDR2 de PC. Não há tradução de tecla para pad virtual, e **o caminho de teclado e mouse para pad do upstream fica desligado** nesta build. Os avisos na tela e o dispositivo que o jogo mostra seguem a entrada real, então ficam no PC enquanto você usa teclado e mouse. O controle funciona como no upstream, e um controle esquecido ligado com o analógico com drift não trava mais o mouse. `F10 → Controls → Input mode: Gamepad` desliga o nosso caminho.
+> - **Câmera pelo mouse**, e **voo pelo mouse** no assento de piloto.
+> - **Ícones de PC nos avisos**: os avisos mostram a tecla ou o botão do mouse (um ícone WASD para "mover"); um desenho de teclado e mouse substitui o do pad em Ajustes → Controles.
+> - **Mapeamento de teclas dentro dos Ajustes do próprio jogo** (página "Mouse e teclado"): duas teclas por ação, conflitos marcados, restaurar padrão. Salvo em `Larp\keymappings.xml`.
+> - **Ponteiro do mouse nos menus do jogo.**
+> - **Mais de 60 quadros por segundo** (acima).
+>
+> **Não vem ligado nesta build:** a aba Gráficos escondida do jogo, que a nossa camada traz de volta nos Ajustes, fica **desligada por padrão**. Para experimentar, ponha `LARP_GRAPHICS_MENU = 1` no `Larp\nossa.ini`. Nada da lista acima depende dela. Os ajustes gráficos continuam no menu `F10` do larp, como no upstream.
+>
+> ### Trocar um padrão
+> Cada padrão é uma chave `LARP_*` ([`docs/environment-variables.md`](docs/environment-variables.md)). O lançador oficial apaga as `LARP_*` do shell, então ponha a linha em `Larp\nossa.ini` (ela ganha do lançador e dos padrões). Por exemplo, `LARP_NATIVE_KBM = 0` volta ao teclado do upstream. Rodando o `larp.exe` direto, uma variável que você mesmo definir também ganha dos padrões. As sondas de diagnóstico e os logs extras ficam desligados.
+>
+> ### Arquivos do jogo
+> **Este branch e os releases dele não têm arquivos do jogo.** A linha da página de teclas é montada em tempo de execução a partir dos arquivos de interface do seu próprio jogo: o larp guarda a linha do jogo quando o jogo a carrega e troca dois vínculos, então nada do jogo fica gravado no programa. Os nomes e as descrições da página nos idiomas que não são inglês e português são lidos dos textos do seu jogo em tempo de execução. É preciso ter a sua cópia do jogo, build 1.0.2.1. Cada hook compara antes os bytes de código dessa build; em outra build ele avisa no log e não entra.
+>
+> **De propósito, diferente do upstream:** as mudanças de entrada do upstream desde a v1.2.5-rc.1 (#3212, #3864, as reivindicações de voo no `mnk_pad`) ficaram de fora. O caminho de entrada deste branch é o testado no jogo.
+>
+> ### Agradecimentos
+> **Tang** ([Tang000010](https://github.com/Tang000010) no GitHub, btb_100 no Discord) revisou o nosso código de mapeamento de teclas e achou bugs de verdade nele (de onde vem uma tecla, o estado do mapper depois de uma injeção, aplicar sem nada mudado, a foto das teclas dos ícones dos avisos, o Esc seguindo o mapper, o ícone do mouse no HUD, os nomes dos modificadores do lado direito, o Enter do teclado numérico, a sensibilidade do pad como teclado), e nos deu a árvore de contextos de entrada que a regra do Esc e a checagem de conflitos usam. Obrigado.
+>
+> Licença GPL-3.0-or-later, como o upstream. Cada release diz de qual commit foi compilada.
+>
+> The upstream README follows unchanged. / O README do upstream vem a seguir, sem mudanças.
+
 **LarpCity** is a modified version of [VIctory](https://github.com/Marvisak/VIctory), a
 compatibility layer that runs an Xbox Series title natively on Windows from
 files the user supplies. LarpCity is its own project: it is not CNF's original `larp` ("CNF-Larp", the base it started from, see [Credits](#credits-contributors--license)) and not one of the other forks (`larp-amd`, `VIda-LARP`, `larp-amd-linux`, Darner, ...). A current LarpCity build shows `LarpCity vX.Y.Z` after the game's title in the window's title bar (LarpCity releases before v1.2.4 showed `larp NN fps` with no version; a build you compile yourself shows `LarpCity dev`) and writes a `LarpCity ... larp build vX.Y.Z` line to its log at start. The program and its files keep their names: `larp.exe`, the `Larp\` folder, `settings.ini` and every `LARP_*` variable.

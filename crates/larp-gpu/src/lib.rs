@@ -16,6 +16,7 @@
 //! `present` (swap chain).
 
 mod submitzones;
+mod cmdrank;
 pub mod framewaits;
 #[cfg(feature = "aftermath")]
 mod aftermath;
@@ -79,6 +80,7 @@ mod perf_flags;
 pub mod dxgi;
 pub mod fence;
 pub mod frame;
+pub mod frame_reset;
 mod finals;
 pub mod cardzones;
 mod fillclose;
@@ -121,10 +123,12 @@ mod nullviews;
 mod skinstat;
 pub mod signature;
 pub mod texevents;
+pub mod texswap;
 #[cfg(feature = "diagnostics")]
 mod pickwatch;
 #[cfg(feature = "diagnostics")]
 mod texlevels;
+pub mod display;
 mod tdr;
 mod texture;
 mod titleviews;
